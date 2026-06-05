@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Expo / React Native generated files
+.expo/
+**/.expo/
+.expo-shared/
+**/.expo-shared/
+dist/
+**/dist/
+web-build/
+**/web-build/
+expo-env.d.ts
+**/expo-env.d.ts
+.metro/
+**/.metro/
+.cache/
+**/.cache/
+
+# Native build output
+ios/
+android/
+**/ios/
+**/android/
+.kotlin/
+**/.kotlin/
+
+# Logs and debug files
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# TypeScript
+*.tsbuildinfo
+
+# Test and build artifacts
+coverage/
+**/coverage/
+build/
+**/build/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+
+# Certificates and keys
+*.pem
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Misc generated files
+*.orig.*
+.metro-health-check*
+app-example/
+**/app-example/
