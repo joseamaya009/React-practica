@@ -10,6 +10,14 @@ export default function SettingsScreen() {
   const { colors, isDark, setDarkMode } = useAppTheme();
   const insets = useSafeAreaInsets();
   const styles = createStyles(colors, insets.top);
+  const switchColors = {
+    ios_backgroundColor: colors.border,
+    thumbColor: colors.card,
+    trackColor: {
+      false: colors.border,
+      true: colors.accent,
+    },
+  };
 
   return (
     <View style={styles.screen}>
@@ -23,7 +31,9 @@ export default function SettingsScreen() {
           <Ionicons name="notifications-outline" size={24} color={colors.accent} />
           <Text style={styles.optionText}>Notificaciones</Text>
         </View>
-        <Switch value={notifications} onValueChange={setNotifications} />
+        <View style={styles.switchSlot}>
+          <Switch {...switchColors} value={notifications} onValueChange={setNotifications} />
+        </View>
       </View>
 
       <View style={styles.option}>
@@ -31,7 +41,9 @@ export default function SettingsScreen() {
           <Ionicons name="moon-outline" size={24} color={colors.accent} />
           <Text style={styles.optionText}>Modo oscuro</Text>
         </View>
-        <Switch value={isDark} onValueChange={setDarkMode} />
+        <View style={styles.switchSlot}>
+          <Switch {...switchColors} value={isDark} onValueChange={setDarkMode} />
+        </View>
       </View>
 
       <Pressable style={styles.action}>
@@ -69,8 +81,9 @@ const createStyles = (colors, topInset) =>
     borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    minHeight: 64,
+    minHeight: 72,
     paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   optionLabel: {
     alignItems: 'center',
@@ -81,6 +94,12 @@ const createStyles = (colors, topInset) =>
     color: colors.strong,
     fontSize: 16,
     fontWeight: '800',
+  },
+  switchSlot: {
+    alignItems: 'center',
+    height: 42,
+    justifyContent: 'center',
+    width: 58,
   },
   action: {
     alignItems: 'center',

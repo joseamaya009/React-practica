@@ -294,7 +294,13 @@ export default function HomeScreen() {
         </Pressable>
       </Modal>
 
-      <Modal animationType="none" transparent visible={drawerVisible} onRequestClose={closeDrawer}>
+      <Modal
+        animationType="none"
+        navigationBarTranslucent
+        presentationStyle="overFullScreen"
+        transparent
+        visible={drawerVisible}
+        onRequestClose={closeDrawer}>
         <View style={styles.drawerOverlay}>
           <Pressable style={styles.drawerBackdrop} onPress={closeDrawer} />
           <Animated.View style={[styles.drawer, { transform: [{ translateX: drawerTranslateX }] }]}>
@@ -340,11 +346,12 @@ const createStyles = (colors, topInset, bottomInset, drawerWidth) =>
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+    paddingTop: topInset,
   },
   content: {
     gap: 16,
     padding: 20,
-    paddingTop: topInset + 16,
+    paddingTop: 16,
     paddingBottom: 36,
   },
   header: {
@@ -586,6 +593,7 @@ const createStyles = (colors, topInset, bottomInset, drawerWidth) =>
     gap: 8,
     left: 0,
     padding: 20,
+    paddingBottom: bottomInset + 20,
     paddingTop: topInset + 20,
     position: 'absolute',
     top: 0,
