@@ -20,10 +20,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/hooks/use-app-theme';
 
 const dropdownOptions = ['React Native', 'Expo', 'React Navigation', 'TypeScript'];
-const listItems = Array.from({ length: 18 }, (_, index) => ({
+const INITIAL_LIST_COUNT = 8;
+const LIST_BATCH_SIZE = 6;
+const listItems = Array.from({ length: 32 }, (_, index) => ({
   id: String(index + 1),
   title: `Elemento ${index + 1}`,
-  description: 'Fila de ejemplo para evidenciar scroll vertical.',
+  description: 'Scroll Loading con FlatList',
 }));
 
 export default function HomeScreen() {
@@ -35,9 +37,11 @@ export default function HomeScreen() {
   const [secondValue, setSecondValue] = useState('');
   const [result, setResult] = useState('Resultado pendiente');
   const [loading, setLoading] = useState(false);
+  const [visibleListCount, setVisibleListCount] = useState(INITIAL_LIST_COUNT);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const drawerProgress = useRef(new Animated.Value(0)).current;
+  const loadingMoreRef = useRef(false);
   const scrollRef = useRef(null);
   const { colors } = useAppTheme();
   const { width } = useWindowDimensions();
@@ -61,6 +65,7 @@ export default function HomeScreen() {
     const b = Number(secondValue.replace(',', '.'));
     return { a, b, valid: Number.isFinite(a) && Number.isFinite(b) };
   }, [firstValue, secondValue]);
+  const visibleListItems = useMemo(() => listItems.slice(0, visibleListCount), [visibleListCount]);
 
   const calculate = (operation) => {
     Keyboard.dismiss();
@@ -85,9 +90,23 @@ export default function HomeScreen() {
     setResult(`Resultado: ${operations[operation]}`);
   };
 
-  const showLoading = () => {
+  const loadMoreItems = () => {
+    if (loadingMoreRef.current || visibleListCount >= listItems.length) {
+      return;
+    }
+
+    loadingMoreRef.current = true;
     setLoading(true);
-    setTimeout(() => setLoading(false), 1200);
+
+    setTimeout(() => {
+      setVisibleListCount((current) => Math.min(current + LIST_BATCH_SIZE, listItems.length));
+      setLoading(false);
+      loadingMoreRef.current = false;
+    }, 900);
+  };
+
+  const showLoading = () => {
+    loadMoreItems();
   };
 
   const openDrawer = () => {
@@ -117,7 +136,14 @@ export default function HomeScreen() {
 
   const handleScroll = ({ nativeEvent }) => {
     const shouldShow = nativeEvent.contentOffset.y > 160;
+    const reachedBottom =
+      nativeEvent.layoutMeasurement.height + nativeEvent.contentOffset.y >= nativeEvent.contentSize.height - 80;
+
     setShowScrollTop((current) => (current === shouldShow ? current : shouldShow));
+
+    if (reachedBottom) {
+      loadMoreItems();
+    }
   };
 
   return (
@@ -220,15 +246,24 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Stack Navigation</Text>
+          <Text style={styles.helperText}>Abre una vista de detalle y vuelve al Home con el botón atrás.</Text>
+          <Link href="/detail" asChild>
+            <Pressable style={styles.primaryButton}>
+              <Text style={styles.primaryButtonText}>Ir a detalle</Text>
+            </Pressable>
+          </Link>
+        </View>
+
+        <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Scroll Loading</Text>
             <Pressable style={styles.iconButton} onPress={showLoading}>
               <Ionicons name="refresh" size={20} color={colors.strong} />
             </Pressable>
           </View>
-          {loading ? <ActivityIndicator color={colors.accent} size="large" style={styles.loader} /> : null}
           <FlatList
-            data={listItems}
+            data={visibleListItems}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <View style={styles.listItem}>
@@ -238,16 +273,15 @@ export default function HomeScreen() {
             )}
             scrollEnabled={false}
           />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Stack Navigation</Text>
-          <Text style={styles.helperText}>Abre una vista de detalle y vuelve al Home con el botón atrás.</Text>
-          <Link href="/detail" asChild>
-            <Pressable style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>Ir a detalle</Text>
-            </Pressable>
-          </Link>
+          {loading ? (
+            <View style={styles.loadingFooter}>
+              <ActivityIndicator color={colors.accent} size="small" />
+              <Text style={styles.loadingText}>Cargando mas elementos...</Text>
+            </View>
+          ) : null}
+          {!loading && visibleListCount >= listItems.length ? (
+            <Text style={styles.endText}>Todos los elementos cargados.</Text>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -272,16 +306,20 @@ export default function HomeScreen() {
       </Modal>
 
       <Modal
-        animationType="slide"
+        animationType="fade"
+        navigationBarTranslucent
+        presentationStyle="overFullScreen"
+        statusBarTranslucent
         transparent
         visible={dropdownVisible}
         onRequestClose={() => setDropdownVisible(false)}>
-        <Pressable style={styles.modalOverlay} onPress={() => setDropdownVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={() => setDropdownVisible(false)} />
           <View style={styles.optionBox}>
-            {dropdownOptions.map((option) => (
+            {dropdownOptions.map((option, index) => (
               <Pressable
                 key={option}
-                style={styles.optionItem}
+                style={[styles.optionItem, index === dropdownOptions.length - 1 && styles.optionItemLast]}
                 onPress={() => {
                   setSelectedOption(option);
                   setDropdownVisible(false);
@@ -291,7 +329,7 @@ export default function HomeScreen() {
               </Pressable>
             ))}
           </View>
-        </Pressable>
+        </View>
       </Modal>
 
       <Modal
@@ -516,6 +554,23 @@ const createStyles = (colors, topInset, bottomInset, drawerWidth) =>
   loader: {
     paddingVertical: 10,
   },
+  loadingFooter: {
+    alignItems: 'center',
+    gap: 10,
+    paddingBottom: 8,
+    paddingTop: 18,
+  },
+  loadingText: {
+    color: colors.muted,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  endText: {
+    color: colors.muted,
+    fontSize: 13,
+    paddingTop: 8,
+    textAlign: 'center',
+  },
   listItem: {
     backgroundColor: colors.field,
     borderColor: colors.border,
@@ -575,10 +630,16 @@ const createStyles = (colors, topInset, bottomInset, drawerWidth) =>
     minHeight: 52,
     paddingHorizontal: 16,
   },
+  optionItemLast: {
+    borderBottomWidth: 0,
+  },
   optionText: {
     color: colors.strong,
     fontSize: 16,
     fontWeight: '700',
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
   },
   drawerOverlay: {
     backgroundColor: 'rgba(23, 32, 42, 0.38)',
