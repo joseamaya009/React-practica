@@ -2,7 +2,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { SectionCard } from './SectionCard';
 
-export function CalculatorCard({
+export function Calculator({
   colors,
   firstValue,
   onCalculate,

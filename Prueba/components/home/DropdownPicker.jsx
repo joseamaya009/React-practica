@@ -1,10 +1,45 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SectionCard } from './SectionCard';
 
-export function DropdownSelector({ colors, onClose, onOpen, onSelect, options, selectedOption, visible }) {
+const DROPDOWN_HIDDEN_OFFSET = 320;
+
+export function DropdownPicker({ colors, onClose, onOpen, onSelect, options, selectedOption, visible }) {
+  const [renderModal, setRenderModal] = useState(visible);
+  const dropdownProgress = useRef(new Animated.Value(0)).current;
   const styles = createStyles(colors);
+  const overlayOpacity = dropdownProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+  });
+  const dropdownTranslateY = dropdownProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [DROPDOWN_HIDDEN_OFFSET, 0],
+  });
+
+  useEffect(() => {
+    if (visible) {
+      setRenderModal(true);
+      Animated.timing(dropdownProgress, {
+        duration: 220,
+        toValue: 1,
+        useNativeDriver: true,
+      }).start();
+      return;
+    }
+
+    Animated.timing(dropdownProgress, {
+      duration: 170,
+      toValue: 0,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) {
+        setRenderModal(false);
+      }
+    });
+  }, [dropdownProgress, visible]);
 
   return (
     <>
@@ -17,13 +52,28 @@ export function DropdownSelector({ colors, onClose, onOpen, onSelect, options, s
         <Text style={styles.helperText}>Selección actual: {selectedOption}</Text>
       </SectionCard>
 
-      <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-        <Pressable style={styles.modalOverlay} onPress={onClose}>
-          <View style={styles.optionBox}>
-            {options.map((option) => (
+      <Modal
+        animationType="none"
+        navigationBarTranslucent
+        presentationStyle="overFullScreen"
+        statusBarTranslucent
+        transparent
+        visible={renderModal}
+        onRequestClose={onClose}>
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={onClose} />
+          <Animated.View
+            style={[
+              styles.optionBox,
+              {
+                opacity: overlayOpacity,
+                transform: [{ translateY: dropdownTranslateY }],
+              },
+            ]}>
+            {options.map((option, index) => (
               <Pressable
                 key={option}
-                style={styles.optionItem}
+                style={[styles.optionItem, index === options.length - 1 && styles.optionItemLast]}
                 onPress={() => {
                   onSelect(option);
                   onClose();
@@ -32,8 +82,8 @@ export function DropdownSelector({ colors, onClose, onOpen, onSelect, options, s
                 {selectedOption === option ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
               </Pressable>
             ))}
-          </View>
-        </Pressable>
+          </Animated.View>
+        </View>
       </Modal>
     </>
   );
@@ -68,6 +118,13 @@ const createStyles = (colors) =>
       justifyContent: 'center',
       padding: 20,
     },
+    modalBackdrop: {
+      bottom: 0,
+      left: 0,
+      position: 'absolute',
+      right: 0,
+      top: 0,
+    },
     optionBox: {
       backgroundColor: colors.card,
       borderRadius: 8,
@@ -83,6 +140,9 @@ const createStyles = (colors) =>
       justifyContent: 'space-between',
       minHeight: 52,
       paddingHorizontal: 16,
+    },
+    optionItemLast: {
+      borderBottomWidth: 0,
     },
     optionText: {
       color: colors.strong,

@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SectionCard } from './SectionCard';
 
-export function ModalDemo({ colors, onClose, onOpen, visible }) {
+export function ModalDialog({ colors, onClose, onOpen, visible }) {
   const styles = createStyles(colors);
 
   return (

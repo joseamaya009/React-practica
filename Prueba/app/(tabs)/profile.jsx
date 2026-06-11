@@ -14,7 +14,7 @@ export default function ProfileScreen() {
       <View style={styles.avatar}>
         <Ionicons name="person" size={48} color={colors.primaryButtonText} />
       </View>
-      <Text style={styles.title}>Perfil</Text>
+      <Text style={styles.title}>José David Amaya Mosquera</Text>
       <Text style={styles.description}>
         Pantalla incluida para evidenciar navegación inferior y acceso desde el drawer.
       </Text>
@@ -24,7 +24,7 @@ export default function ProfileScreen() {
         <Text style={styles.value}>Taller navegación móvil</Text>
       </View>
       <View style={styles.infoBox}>
-        <Text style={styles.label}>Tecnología</Text>
+        <Text style={styles.label}>Tecnologías usadas</Text>
         <Text style={styles.value}>Expo + React Native</Text>
       </View>
     </View>

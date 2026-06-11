@@ -1,50 +1,51 @@
-# Welcome to your Expo app 👋
+# Taller React Native con Expo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicacion movil desarrollada con Expo Router y React Native para demostrar componentes basicos, navegacion y manejo de interfaz en Android/iOS.
 
-## Get started
+## Requisitos
 
-1. Install dependencies
+- Node.js instalado.
+- Expo Go o un emulador Android/iOS.
+- Dependencias instaladas con `npm install`.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Ejecucion
 
 ```bash
-npm run reset-project
+npm install
+npm run start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Desde la consola de Expo se puede abrir la app en Android, iOS, web o Expo Go.
 
-## Learn more
+## Funcionalidades implementadas
 
-To learn more about developing your project with Expo, look at the following resources:
+- Botones con `onPress` y actualizacion de estado.
+- Modal informativo con apertura y cierre.
+- Dropdown compatible con Android/iOS usando `Modal` y opciones seleccionables.
+- Calculadora basica con validacion de entradas numericas.
+- Stack Navigation mediante Expo Router hacia la pantalla de detalle.
+- Bottom Navigation con pestañas Home, Perfil y Ajustes.
+- Drawer lateral personalizado con enlaces a las rutas principales.
+- Scroll Loading infinito: al llegar al final se agregan mas elementos por tandas.
+- Boton flotante para volver al inicio del scroll.
+- Tema claro/oscuro con proveedor de tema de la aplicacion.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Estructura principal
 
-## Join the community
+- `app/_layout.jsx`: configuracion del Stack principal y proveedor de tema.
+- `app/(tabs)/_layout.jsx`: configuracion de la navegacion inferior.
+- `app/(tabs)/index.jsx`: pantalla Home y coordinacion de estados.
+- `components/home/OnPressButtons.jsx`: botones con evento `onPress`.
+- `components/home/ModalDialog.jsx`: dialogo o modal informativo.
+- `components/home/DropdownPicker.jsx`: selector desplegable compatible con Android/iOS.
+- `components/home/Calculator.jsx`: calculadora basica.
+- `components/home/StackNavigation.jsx`: acceso a la pantalla de detalle por Stack Navigation.
+- `components/home/ScrollLoading.jsx`: listado con carga al hacer scroll.
+- `components/home/DrawerMenu.jsx`: menu lateral personalizado.
+- `components/home/ScrollTopButton.jsx`: boton flotante para volver arriba.
+- `constants/home-data.js`: opciones y generacion de datos para el listado.
+- `hooks/use-app-theme.jsx`: estado y colores del tema de la aplicacion.
 
-Join our community of developers creating universal apps.
+## Notas tecnicas
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+La pantalla principal usa componentes separados para mejorar la organizacion del codigo. El teclado se maneja con `KeyboardAvoidingView` y `keyboardDismissMode="on-drag"` para reducir problemas de elementos ocultos al escribir. El dropdown no depende de un `Picker` nativo, por lo que mantiene un comportamiento consistente entre Android e iOS.

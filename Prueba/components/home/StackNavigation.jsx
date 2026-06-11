@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { SectionCard } from './SectionCard';
 
-export function StackNavigationCard({ colors }) {
+export function StackNavigation({ colors }) {
   const styles = createStyles(colors);
 
   return (
